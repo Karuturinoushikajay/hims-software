@@ -1,10 +1,6 @@
-# Render Blueprint — free demo (native Python; no Docker Desktop needed).
-# Dashboard: New → Blueprint → connect this repo → Deploy Blueprint.
-# If sync failed earlier: Blueprint → hims → Manual sync → approve the plan.
-
-databases:
-  - name: hims-demo-db
-    plan: free
+# Render Blueprint — free demo web service.
+# Postgres lives on Neon (Render free tier already used by pushkaralu-db-ujmq).
+# After first sync: set DATABASE_URL on hims-demo from Neon console / agent.
 
 services:
   - type: web
@@ -34,10 +30,10 @@ services:
         generateValue: true
       - key: DEMO_SEED_PASSWORD
         value: ChangeMeDemo!2026
+      # Paste Neon connection string in Render dashboard after first sync
+      # (Environment → DATABASE_URL). Keep SSL on.
       - key: DATABASE_URL
-        fromDatabase:
-          name: hims-demo-db
-          property: connectionString
+        sync: false
       - key: DATABASE_SSL_REQUIRE
         value: "true"
       - key: WEB_CONCURRENCY
