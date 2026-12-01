@@ -41,6 +41,9 @@ rm -rf "$BACKEND_DIR/frontend_dist"/*
 cp -R "$FRONTEND_DIR/dist/." "$BACKEND_DIR/frontend_dist/"
 
 cd "$BACKEND_DIR"
+# Render does not always pip-install before a custom buildCommand.
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 export FRONTEND_DIST="$BACKEND_DIR/frontend_dist"
 python manage.py collectstatic --noinput
 echo "build ok"

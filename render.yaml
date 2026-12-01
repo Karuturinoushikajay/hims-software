@@ -8,7 +8,7 @@ services:
     runtime: python
     plan: free
     rootDir: backend
-    buildCommand: bash scripts/render_build.sh
+    buildCommand: pip install -r requirements.txt && bash scripts/render_build.sh
     startCommand: bash scripts/render_start_native.sh
     healthCheckPath: /api/v1/health
     envVars:
