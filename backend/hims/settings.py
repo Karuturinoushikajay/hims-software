@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+
 import dj_database_url
 from dotenv import load_dotenv
 
