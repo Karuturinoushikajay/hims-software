@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { AppShell } from "@/components/AppShell";
@@ -39,17 +40,35 @@ function useMe() {
 
 export default function App() {
   const qc = useQueryClient();
-  const { data: me, isLoading, isError, refetch } = useMe();
+  const meQuery = useMe();
+  const loggingOut = useRef(false);
+  const [user, setUser] = useState<Me | null>(meQuery.data ?? null);
 
-  if (isLoading) {
+  useEffect(() => {
+    if (loggingOut.current) return;
+    if (meQuery.data) setUser(meQuery.data);
+  }, [meQuery.data]);
+
+  useEffect(() => {
+    const status = (meQuery.error as { status?: number } | null)?.status;
+    if (status !== 401) return;
+    loggingOut.current = true;
+    qc.removeQueries({ predicate: (query) => query.queryKey[0] !== "me" });
+    setUser(null);
+  }, [meQuery.error, qc]);
+
+  if (!user && meQuery.isLoading) {
     return <div className="flex min-h-screen items-center justify-center">Loading…</div>;
   }
 
-  if (isError || !me) {
+  if (!user) {
     return (
       <LoginPage
-        onLoggedIn={(user) => {
-          qc.setQueryData(["me"], user);
+        onLoggedIn={(next) => {
+          loggingOut.current = false;
+          qc.clear();
+          qc.setQueryData(["me"], next);
+          setUser(next);
         }}
       />
     );
@@ -60,21 +79,28 @@ export default function App() {
       <Route
         element={
           <AppShell
-            me={me}
+            key={user.id}
+            me={user}
             onLogout={() => {
+              loggingOut.current = true;
               clearCsrf();
-              qc.setQueryData(["me"], null);
-              void qc.invalidateQueries({ queryKey: ["me"] });
+              qc.clear();
+              setUser(null);
             }}
             onFacilityChange={() => {
-              void refetch();
+              void qc.resetQueries({
+                predicate: (query) => query.queryKey[0] !== "me",
+              });
+              void meQuery.refetch().then((result) => {
+                if (!loggingOut.current && result.data) setUser(result.data);
+              });
             }}
           />
         }
       >
-        <Route path="/" element={<HomePage me={me} />} />
+        <Route path="/" element={<HomePage me={user} />} />
         <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/settings" element={<SettingsPage me={me} />} />
+        <Route path="/settings" element={<SettingsPage me={user} />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/roles" element={<RolesPage />} />
         <Route path="/sequences" element={<SequencesPage />} />

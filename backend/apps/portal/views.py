@@ -31,10 +31,36 @@ class PortalLoginView(APIView):
             except Facility.DoesNotExist as exc:
                 raise AppError("Facility not found.", code="not_found") from exc
         return Response(
-            services.login(
+            services.start_login(
                 facility=facility,
                 uhid=str(request.data.get("uhid") or ""),
                 mobile=str(request.data.get("mobile") or ""),
+                request=request,
+            )
+        )
+
+
+class PortalVerifyView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        facility = getattr(request, "facility", None)
+        if not facility:
+            from apps.organizations.models import Facility
+
+            code = str(request.data.get("facility_code") or "DMSH").strip()
+            try:
+                facility = Facility.objects.get(code=code, is_active=True)
+            except Facility.DoesNotExist as exc:
+                raise AppError("Facility not found.", code="not_found") from exc
+        return Response(
+            services.verify_login(
+                facility=facility,
+                uhid=str(request.data.get("uhid") or ""),
+                mobile=str(request.data.get("mobile") or ""),
+                otp=str(request.data.get("otp") or ""),
+                request=request,
             )
         )
 

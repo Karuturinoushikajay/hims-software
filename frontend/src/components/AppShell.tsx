@@ -31,13 +31,18 @@ export function AppShell({ me, onLogout, onFacilityChange }: Props) {
     : [{ id: "home", code: "home", module: "home", name: t("home"), route: "/" }];
 
   async function handleLogout() {
-    await api("/auth/logout", { method: "POST" });
-    clearCsrf();
-    onLogout();
+    try {
+      await api("/auth/logout", { method: "POST" });
+    } finally {
+      clearCsrf();
+      onLogout();
+    }
   }
 
   async function switchFacility(facilityId: string) {
     await api("/session/facility", { method: "POST", json: { facility_id: facilityId } });
+    setQuery("");
+    setHits([]);
     onFacilityChange();
   }
 

@@ -164,7 +164,11 @@ def test_ot_schedule_and_icu_chart(seeded_db):
 
 
 @pytest.mark.django_db
-def test_portal_jwt_abdm_and_ai_review(seeded_db):
+def test_portal_jwt_abdm_and_ai_review(seeded_db, settings):
+    settings.PORTAL_OTP_SENDER = "apps.portal.otp.MemoryOtpSender"
+    from apps.portal.otp import MemoryOtpSender
+
+    MemoryOtpSender.messages.clear()
     staff = _login("receptionist")
     patient = _patient(staff, "9811100013")
 
@@ -252,9 +256,23 @@ def test_portal_jwt_abdm_and_ai_review(seeded_db):
     assert granted.data["status"] == "GRANTED"
 
     portal = APIClient()
-    login = portal.post(
+    started = portal.post(
         "/api/v1/portal/login",
         {"uhid": patient["uhid"], "mobile": patient["mobile"], "facility_code": "DMSH"},
+        format="json",
+    )
+    assert started.status_code == 200, started.data
+    assert started.data["otp_required"] is True
+    assert "access_token" not in started.data
+    code = MemoryOtpSender.messages[-1]["code"]
+    login = portal.post(
+        "/api/v1/portal/verify",
+        {
+            "uhid": patient["uhid"],
+            "mobile": patient["mobile"],
+            "facility_code": "DMSH",
+            "otp": code,
+        },
         format="json",
     )
     assert login.status_code == 200, login.data

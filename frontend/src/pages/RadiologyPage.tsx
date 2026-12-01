@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,7 +44,7 @@ type RadItem = {
   slot_label: string;
   pacs_url: string;
   instruction?: string;
-  report?: { findings: string; impression: string; version: number } | null;
+  report?: { findings: string; impression: string; version: number; template_id?: string } | null;
   templates?: Template[];
   rad_no?: string;
   order_id?: string;
@@ -71,6 +71,8 @@ type Catalog = {
 type PatientHit = { id: string; full_name: string; uhid: string; mobile: string };
 
 const SECTIONS = ["Register", "Schedule", "Worklist", "Report", "Consumables"] as const;
+const selectClass =
+  "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900";
 
 export function RadiologyPage() {
   const qc = useQueryClient();
@@ -159,6 +161,50 @@ export function RadiologyPage() {
       uhid: detail.data.uhid,
     };
   }, [selectedItemId, detail.data, selectedItem]);
+
+  const reportSignature = useMemo(() => {
+    if (!detailedItem) return "";
+    const report = detailedItem.report;
+    const templates = detailedItem.templates || [];
+    const reportKey = report
+      ? `${report.version}:${report.template_id || ""}:${report.findings}:${report.impression}`
+      : "new";
+    return `${detailedItem.id}|${reportKey}|${templates.map((row) => row.id).join(",")}`;
+  }, [detailedItem]);
+  const reportItemRef = useRef(detailedItem);
+  const catalogRef = useRef(catalog.data);
+  const draftRef = useRef({ findings, impression });
+  reportItemRef.current = detailedItem;
+  catalogRef.current = catalog.data;
+  draftRef.current = { findings, impression };
+  const reportItemId = useRef("");
+
+  useEffect(() => {
+    const item = reportItemRef.current;
+    if (!item) return;
+    const switched = reportItemId.current !== item.id;
+    reportItemId.current = item.id;
+    if (item.report) {
+      setFindings(item.report.findings || "");
+      setImpression(item.report.impression || "");
+      setTemplateId(item.report.template_id || "");
+      return;
+    }
+    if (!switched && (draftRef.current.findings || draftRef.current.impression)) return;
+    const templates = item.templates?.length
+      ? item.templates
+      : catalogRef.current?.templates || [];
+    const match = templates.find((row) => row.test_id === item.test_id) || templates[0];
+    if (match) {
+      setTemplateId(match.id);
+      setFindings(match.findings_template || "");
+      setImpression(match.impression_template || "");
+    } else {
+      setTemplateId("");
+      setFindings("");
+      setImpression("");
+    }
+  }, [reportSignature]);
 
   async function searchPatients(value: string) {
     setPatientQuery(value);
@@ -296,7 +342,7 @@ export function RadiologyPage() {
                   <Label htmlFor="test">Test</Label>
                   <select
                     id="test"
-                    className="w-full rounded-md border px-3 py-2 text-sm"
+                    className={selectClass}
                     value={activeTestId}
                     onChange={(e) => setTestId(e.target.value)}
                   >
@@ -413,7 +459,7 @@ export function RadiologyPage() {
           <CardContent className="space-y-3">
             <div className="flex flex-wrap gap-2">
               <select
-                className="rounded-md border px-3 py-2 text-sm"
+                className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
               >
@@ -531,7 +577,7 @@ export function RadiologyPage() {
                   <Label htmlFor="tpl">Template</Label>
                   <select
                     id="tpl"
-                    className="w-full rounded-md border px-3 py-2 text-sm"
+                    className={selectClass}
                     value={templateId}
                     onChange={(e) => applyTemplate(e.target.value)}
                   >
@@ -547,7 +593,7 @@ export function RadiologyPage() {
                   <Label htmlFor="findings">Findings</Label>
                   <textarea
                     id="findings"
-                    className="min-h-28 w-full rounded-md border px-3 py-2 text-sm"
+                    className="min-h-28 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
                     value={findings}
                     onChange={(e) => setFindings(e.target.value)}
                   />
@@ -556,7 +602,7 @@ export function RadiologyPage() {
                   <Label htmlFor="impression">Impression</Label>
                   <textarea
                     id="impression"
-                    className="min-h-20 w-full rounded-md border px-3 py-2 text-sm"
+                    className="min-h-20 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
                     value={impression}
                     onChange={(e) => setImpression(e.target.value)}
                   />

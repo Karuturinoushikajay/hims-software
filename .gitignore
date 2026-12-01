@@ -31,7 +31,8 @@ Thumbs.db
 # TypeScript incremental build cache
 *.tsbuildinfo
 
-# Third-party / proprietary reference manuals (do not publish)
+# Proprietary Indus HMS manuals. Keep them out of the tree.
+# Git history still has the blobs; rewriting history is a separate owner step.
 hms_indus_*.docx
 *.docx
 
