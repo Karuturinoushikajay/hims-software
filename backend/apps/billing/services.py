@@ -218,6 +218,9 @@ def post_bill(
 
     if paid > 0:
         _add_payment(bill=bill, actor=actor, amount=paid, mode=payment_mode, idempotency_key="")
+    from apps.accounting.posting import post_finalized_bill
+
+    post_finalized_bill(bill=bill, actor=actor)
     return bill
 
 
@@ -262,7 +265,7 @@ def _add_payment(*, bill: Bill, actor, amount: Decimal, mode: str, idempotency_k
     receipt = Receipt.objects.create(
         facility=bill.facility, receipt_no=receipt_no, received_by=actor
     )
-    return Payment.objects.create(
+    payment = Payment.objects.create(
         bill=bill,
         receipt=receipt,
         amount=money(amount),
@@ -270,6 +273,10 @@ def _add_payment(*, bill: Bill, actor, amount: Decimal, mode: str, idempotency_k
         idempotency_key=idempotency_key or "",
         received_by=actor,
     )
+    from apps.accounting.posting import post_payment
+
+    post_payment(payment=payment, actor=actor)
+    return payment
 
 
 @transaction.atomic

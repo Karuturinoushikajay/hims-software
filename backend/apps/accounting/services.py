@@ -154,6 +154,12 @@ def create_account(*, actor, facility, data, request=None) -> dict:
 @transaction.atomic
 def post_voucher(*, actor, facility, data, request=None) -> dict:
     require_permission(actor, facility, "accounting.write")
+    return create_voucher(actor=actor, facility=facility, data=data, request=request)
+
+
+@transaction.atomic
+def create_voucher(*, actor, facility, data, request=None) -> dict:
+    """Post a balanced voucher. Callers enforce their own permission."""
     key = str(data.get("idempotency_key") or "").strip()
     if key:
         existing = Voucher.objects.filter(facility=facility, idempotency_key=key).first()
@@ -401,7 +407,17 @@ def tally_export_csv(facility, *, date_from: date | None = None, date_to: date |
 
 DEFAULT_CHART = [
     ("1000", "Current Assets", AccountNature.ASSET, [("1001", "Cash"), ("1002", "Bank"), ("1003", "Patient Dues")]),
-    ("2000", "Current Liabilities", AccountNature.LIABILITY, [("2001", "Patient Advances"), ("2002", "TDS Payable")]),
+    (
+        "2000",
+        "Current Liabilities",
+        AccountNature.LIABILITY,
+        [
+            ("2001", "Patient Advances"),
+            ("2002", "TDS Payable"),
+            ("2003", "GST Payable"),
+            ("2004", "Doctor Fees Payable"),
+        ],
+    ),
     ("4000", "Hospital Income", AccountNature.INCOME, [("4001", "OP Consultation"), ("4002", "IP Charges"), ("4003", "Pharmacy Sales"), ("4004", "Lab Income"), ("4005", "Radiology Income")]),
     ("5000", "Hospital Expenses", AccountNature.EXPENSE, [("5001", "Salaries"), ("5002", "Consumables"), ("5003", "Utilities"), ("5004", "Misc Expense")]),
 ]

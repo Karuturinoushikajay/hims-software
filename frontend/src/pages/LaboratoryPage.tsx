@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,6 +12,7 @@ type LabField = {
   name: string;
   field_type: string;
   unit: string;
+  ranges?: { low: string | null; high: string | null; qualitative_normal?: string }[];
 };
 
 type LabTest = {
@@ -45,7 +46,13 @@ type LabItem = {
   has_critical: boolean;
   has_delta: boolean;
   fields?: LabField[];
-  results?: { field_id: string; field: string; value_text: string; flag: string }[];
+  results?: {
+    field_id: string;
+    field: string;
+    value_text: string;
+    value_numeric?: string | null;
+    flag: string;
+  }[];
   lab_no?: string;
   order_id?: string;
   patient_name?: string;
@@ -72,6 +79,21 @@ type Catalog = {
 type PatientHit = { id: string; full_name: string; uhid: string; mobile: string };
 
 const SECTIONS = ["Register", "Worklist", "Results", "Reagents", "Alerts"] as const;
+const selectClass =
+  "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900";
+
+function referenceHint(field: LabField): string {
+  const range = field.ranges?.find((row) => row.low || row.high || row.qualitative_normal);
+  if (!range) return "";
+  if (range.qualitative_normal) return `Ref: ${range.qualitative_normal}`;
+  if (range.low || range.high) return `Ref: ${range.low ?? "—"} – ${range.high ?? "—"}`;
+  return "";
+}
+
+function fieldsFor(item: LabItem | null, test: LabTest | null): LabField[] {
+  if (item?.fields && item.fields.length > 0) return item.fields;
+  return test?.fields || [];
+}
 
 export function LaboratoryPage() {
   const qc = useQueryClient();
@@ -154,6 +176,41 @@ export function LaboratoryPage() {
     return tests.find((t) => t.id === selectedItem.test_id) || null;
   }, [selectedItem, tests]);
 
+  const resultFields = useMemo(
+    () => fieldsFor(selectedItem, selectedTest),
+    [selectedItem, selectedTest],
+  );
+  const resultSignature = useMemo(() => {
+    if (!selectedItem) return "";
+    const saved = (selectedItem.results || [])
+      .map((row) => `${row.field_id}:${row.value_numeric || ""}:${row.value_text || ""}`)
+      .join("|");
+    return `${selectedItem.id}:${resultFields.map((field) => field.id).join(",")}:${saved}`;
+  }, [selectedItem, resultFields]);
+  const resultItemRef = useRef(selectedItem);
+  const resultTestRef = useRef(selectedTest);
+  resultItemRef.current = selectedItem;
+  resultTestRef.current = selectedTest;
+
+  useEffect(() => {
+    const item = resultItemRef.current;
+    if (!item) return;
+    const fields = fieldsFor(item, resultTestRef.current);
+    const next: Record<string, string> = {};
+    for (const field of fields) {
+      const existing = (item.results || []).find((row) => row.field_id === field.id);
+      if (!existing) {
+        next[field.id] = "";
+        continue;
+      }
+      next[field.id] =
+        field.field_type === "QUANTITATIVE"
+          ? existing.value_numeric || existing.value_text || ""
+          : existing.value_text || "";
+    }
+    setResultValues(next);
+  }, [resultSignature]);
+
   const run = useMutation({
     mutationFn: (job: { path: string; json?: unknown; method?: string }) =>
       api(job.path, { method: job.method || "POST", json: job.json ?? {} }),
@@ -221,11 +278,11 @@ export function LaboratoryPage() {
 
   function saveResults(e: FormEvent) {
     e.preventDefault();
-    if (!selectedItemId || !selectedTest) {
+    if (!selectedItemId || resultFields.length === 0) {
       setError("Select an item with a test");
       return;
     }
-    const results = selectedTest.fields
+    const results = resultFields
       .filter((f) => f.field_type !== "SUB_HEADER")
       .map((f) => {
         const raw = resultValues[f.id] || "";
@@ -303,7 +360,7 @@ export function LaboratoryPage() {
                   <Label htmlFor="test">Test</Label>
                   <select
                     id="test"
-                    className="w-full rounded-md border px-3 py-2 text-sm"
+                    className={selectClass}
                     value={activeTestId}
                     onChange={(e) => setTestId(e.target.value)}
                   >
@@ -335,7 +392,7 @@ export function LaboratoryPage() {
                   <Label htmlFor="pkg">Package</Label>
                   <select
                     id="pkg"
-                    className="w-full rounded-md border px-3 py-2 text-sm"
+                    className={selectClass}
                     value={activePackageId}
                     onChange={(e) => setPackageId(e.target.value)}
                   >
@@ -379,7 +436,7 @@ export function LaboratoryPage() {
           <CardContent className="space-y-3">
             <div className="flex flex-wrap gap-2">
               <select
-                className="rounded-md border px-3 py-2 text-sm"
+                className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
               >
@@ -461,8 +518,10 @@ export function LaboratoryPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {!selectedItem || !selectedTest ? (
+            {!selectedItem ? (
               <p className="text-sm text-slate-600">Select an item from the worklist.</p>
+            ) : resultFields.length === 0 ? (
+              <p className="text-sm text-slate-600">This test has no result fields yet.</p>
             ) : (
               <form className="space-y-3" onSubmit={saveResults}>
                 <p className="text-sm text-slate-600">
@@ -482,7 +541,7 @@ export function LaboratoryPage() {
                     </>
                   )}
                 </p>
-                {selectedTest.fields
+                {resultFields
                   .filter((f) => f.field_type !== "SUB_HEADER")
                   .map((f) => (
                     <div key={f.id}>
@@ -490,8 +549,12 @@ export function LaboratoryPage() {
                         {f.name}
                         {f.unit ? ` (${f.unit})` : ""}
                       </Label>
+                      {referenceHint(f) && (
+                        <p className="mb-1 text-xs text-slate-500">{referenceHint(f)}</p>
+                      )}
                       <Input
                         id={f.id}
+                        autoComplete="off"
                         value={resultValues[f.id] || ""}
                         onChange={(e) => setResultValues((prev) => ({ ...prev, [f.id]: e.target.value }))}
                       />

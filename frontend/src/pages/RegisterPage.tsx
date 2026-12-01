@@ -36,7 +36,8 @@ export function RegisterPage() {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
-    const form = new FormData(e.currentTarget);
+    const formEl = e.currentTarget;
+    const form = new FormData(formEl);
     const body: Record<string, string | boolean> = { confirm_duplicate: confirm };
     form.forEach((value, key) => {
       if (String(value).trim()) body[key] = String(value);
@@ -46,7 +47,7 @@ export function RegisterPage() {
       setResult(created);
       setMatches([]);
       setConfirm(false);
-      e.currentTarget.reset();
+      formEl.reset();
       void queryClient.invalidateQueries({ queryKey: ["patients-recent"] });
     } catch (err) {
       const e = err as Error & { code?: string; fields?: { matches?: { full_name: string; uhid: string }[] } };

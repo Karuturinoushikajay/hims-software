@@ -11,6 +11,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.authentication import CsrfSessionAuthentication
 from apps.accounts.models import Permission, Role, Screen, User
 from apps.accounts.permissions import HasPermission, require_permission
 from apps.accounts.serializers import (
@@ -55,7 +56,8 @@ class CsrfView(APIView):
 
 
 class LoginView(APIView):
-    authentication_classes = []
+    # Session login must check CSRF even though the caller is still anonymous.
+    authentication_classes = [CsrfSessionAuthentication]
     permission_classes = [AllowAny]
 
     def post(self, request):

@@ -543,7 +543,7 @@ def list_orders(facility, *, status: str = "", department: str = "", q: str = ""
 def worklist(facility, *, department: str = "", status: str = "") -> list[dict]:
     qs = RadiologyOrderItem.objects.filter(order__facility=facility).select_related(
         "order", "order__patient", "test"
-    )
+    ).prefetch_related("reports__reported_by", "reports__template")
     if department:
         qs = qs.filter(test__department=department)
     if status:
@@ -552,7 +552,7 @@ def worklist(facility, *, department: str = "", status: str = "") -> list[dict]:
         qs = qs.exclude(status__in=[StudyStatus.DISPATCHED, StudyStatus.CANCELLED])
     return [
         {
-            **item_payload(item, include_report=False),
+            **item_payload(item, include_report=True),
             "rad_no": item.order.rad_no,
             "order_id": str(item.order_id),
             "patient_name": item.order.patient.full_name,
@@ -565,7 +565,9 @@ def worklist(facility, *, department: str = "", status: str = "") -> list[dict]:
 def schedule_board(facility, *, on_date: str = "") -> list[dict]:
     qs = RadiologyOrderItem.objects.filter(
         order__facility=facility, scheduled_at__isnull=False
-    ).exclude(status=StudyStatus.CANCELLED).select_related("order", "order__patient", "test")
+    ).exclude(status=StudyStatus.CANCELLED).select_related(
+        "order", "order__patient", "test"
+    ).prefetch_related("reports__reported_by", "reports__template")
     if on_date:
         qs = qs.filter(scheduled_at__date=on_date)
     else:
@@ -573,7 +575,7 @@ def schedule_board(facility, *, on_date: str = "") -> list[dict]:
         qs = qs.filter(scheduled_at__date=today)
     return [
         {
-            **item_payload(item, include_report=False),
+            **item_payload(item, include_report=True),
             "rad_no": item.order.rad_no,
             "order_id": str(item.order_id),
             "patient_name": item.order.patient.full_name,

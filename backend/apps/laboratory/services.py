@@ -740,8 +740,10 @@ def list_orders(facility, *, status: str = "", department: str = "", q: str = ""
 
 
 def worklist(facility, *, department: str = "", status: str = "") -> list[dict]:
-    qs = LabOrderItem.objects.filter(order__facility=facility).select_related(
-        "order", "order__patient", "test"
+    qs = (
+        LabOrderItem.objects.filter(order__facility=facility)
+        .select_related("order", "order__patient", "test")
+        .prefetch_related("test__fields__ranges", "results__field", "results__entered_by")
     )
     if department:
         qs = qs.filter(test__department=department)
@@ -753,7 +755,7 @@ def worklist(facility, *, department: str = "", status: str = "") -> list[dict]:
     for item in qs.order_by("test__department", "created_at")[:200]:
         rows.append(
             {
-                **item_payload(item, include_results=False),
+                **item_payload(item, include_results=True),
                 "lab_no": item.order.lab_no,
                 "order_id": str(item.order_id),
                 "patient_name": item.order.patient.full_name,

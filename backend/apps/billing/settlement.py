@@ -111,6 +111,9 @@ def take_advance(*, facility, patient, actor, amount: Decimal, mode: str, idempo
         entity_id=str(row.id),
         after={"advance_no": number, "amount": str(amount), "uhid": patient.uhid},
     )
+    from apps.accounting.posting import post_advance
+
+    post_advance(advance=row, actor=actor)
     return row
 
 
@@ -178,12 +181,17 @@ def refund_advance(*, advance: Advance, actor, amount: Decimal, idempotency_key:
             f"Refunds above {threshold} need a user who can authorize refunds.",
             code="refund_not_authorized",
         )
-    AdvanceApplication.objects.create(
+    application = AdvanceApplication.objects.create(
         advance=advance,
         kind=AdvanceApplication.Kind.REFUND,
         amount=amount,
         idempotency_key=idempotency_key or "",
         actor=actor,
+    )
+    from apps.accounting.posting import post_advance_refund
+
+    post_advance_refund(
+        advance=advance, amount=amount, actor=actor, application_id=application.id
     )
     record_audit(
         action="billing.advance.refund",
@@ -259,6 +267,9 @@ def _mark_refund_posted(row: Refund, actor) -> None:
     row.authorized_by = actor
     row.posted_at = timezone.now()
     row.save()
+    from apps.accounting.posting import post_refund
+
+    post_refund(refund=row, actor=actor)
 
 
 @transaction.atomic
@@ -322,6 +333,9 @@ def issue_credit_note(*, bill: Bill, actor, amount: Decimal, reason: str, idempo
         entity_id=str(note.id),
         after={"credit_note_no": number, "amount": str(amount), "bill_no": bill.bill_no},
     )
+    from apps.accounting.posting import post_credit_note
+
+    post_credit_note(note=note, actor=actor)
     return note
 
 

@@ -8,12 +8,14 @@ from pathlib import Path
 import dj_database_url
 from dotenv import load_dotenv
 
+from apps.common.config import resolve_secret_key
+
 load_dotenv(Path(__file__).resolve().parent.parent.parent / ".env")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get("SECRET_KEY", "insecure-dev-key")
 DEBUG = os.environ.get("DEBUG", "false").lower() in ("1", "true", "yes")
+SECRET_KEY = resolve_secret_key(debug=DEBUG, env_value=os.environ.get("SECRET_KEY"))
 DEMO_MODE = os.environ.get("DEMO_MODE", "false").lower() in ("1", "true", "yes")
 
 ALLOWED_HOSTS = [
@@ -279,3 +281,8 @@ LOGGING = {
 
 LOGIN_THROTTLE_LIMIT = 5
 LOGIN_THROTTLE_WINDOW_SECONDS = 900
+
+PORTAL_OTP_SENDER = os.environ.get("PORTAL_OTP_SENDER", "apps.portal.otp.ConsoleOtpSender")
+PORTAL_OTP_TTL_SECONDS = int(os.environ.get("PORTAL_OTP_TTL_SECONDS", "300"))
+PORTAL_OTP_LIMIT = int(os.environ.get("PORTAL_OTP_LIMIT", "5"))
+PORTAL_OTP_WINDOW_SECONDS = int(os.environ.get("PORTAL_OTP_WINDOW_SECONDS", "900"))
