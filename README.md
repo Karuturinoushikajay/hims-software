@@ -114,9 +114,13 @@ cd backend
 
 The `hims` role needs `CREATEDB` for the drill (it creates and drops a scratch database).
 
-## Optional: Docker
+## Host a client / resume demo (Render)
 
-Only if Docker Desktop is available on your machine. Not required for Phase 0 development.
+No local Docker needed. See [docs/render-deploy.md](docs/render-deploy.md): connect the GitHub repo as a Render **Blueprint** (`render.yaml`). The cloud builds the Docker image and serves the React app from Django on one HTTPS URL.
+
+## Optional: Docker (local)
+
+Only if Docker Desktop is available on your machine. Not required for development or for Render hosting.
 
 ```bash
 docker compose up --build -d

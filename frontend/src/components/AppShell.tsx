@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
@@ -20,6 +21,11 @@ export function AppShell({ me, onLogout, onFacilityChange }: Props) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
+  const demo = useQuery({
+    queryKey: ["demo-info"],
+    queryFn: () => api<{ demo_mode: boolean; message: string }>("/demo"),
+    retry: false,
+  });
   const screens = me.screens.length
     ? me.screens
     : [{ id: "home", code: "home", module: "home", name: t("home"), route: "/" }];
@@ -41,6 +47,11 @@ export function AppShell({ me, onLogout, onFacilityChange }: Props) {
         <div className="border-b border-slate-100 px-4 py-4">
           <div className="text-lg font-bold text-brand-700">{t("appName")}</div>
           <div className="text-xs text-slate-500">OPD · Billing · EMR · IPD · Accounts · Insurance · OT · ABDM</div>
+          {demo.data?.demo_mode && (
+            <div className="mt-2 rounded bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-900">
+              DEMO — sample data only
+            </div>
+          )}
         </div>
         <nav className="flex flex-col gap-1 p-3" aria-label="Main">
           {screens.map((s) => (

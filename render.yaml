@@ -1,0 +1,45 @@
+# Render Blueprint — demo HIMS (no local Docker required).
+# Dashboard: New → Blueprint → connect this GitHub repo → apply.
+# After first deploy, set CSRF_TRUSTED_ORIGINS / ALLOWED_HOSTS to your
+# https://<service>.onrender.com URL (or leave auto from RENDER_EXTERNAL_URL).
+
+databases:
+  - name: hims-demo-db
+    plan: free
+    databaseName: hims
+    user: hims
+
+services:
+  - type: web
+    name: hims-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DEBUG
+        value: "false"
+      - key: DEMO_MODE
+        value: "true"
+      - key: DEMO_SEED_ON_BOOT
+        value: "true"
+      - key: USE_REDIS_CACHE
+        value: "false"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: CSRF_COOKIE_SECURE
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      # Known demo password for client walkthroughs (change in Render dashboard if you want).
+      - key: DEMO_SEED_PASSWORD
+        value: ChangeMeDemo!2026
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hims-demo-db
+          property: connectionString
+      - key: DATABASE_SSL_REQUIRE
+        value: "true"
+      - key: WEB_CONCURRENCY
+        value: "2"

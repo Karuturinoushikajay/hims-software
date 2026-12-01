@@ -1,8 +1,10 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+
+from apps.common.spa import SpaIndexView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -33,3 +35,12 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# Same-origin SPA (Vite build) for Render / production demos.
+urlpatterns += [
+    re_path(
+        r"^(?!api/|admin/|media/|static/|assets/).*$",
+        SpaIndexView.as_view(),
+        name="spa",
+    ),
+]
