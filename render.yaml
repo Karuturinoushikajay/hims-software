@@ -1,6 +1,6 @@
 # Render Blueprint — free demo web service.
-# Postgres lives on Neon (Render free tier already used by pushkaralu-db-ujmq).
-# After first sync: set DATABASE_URL on hims-demo from Neon console / agent.
+# Postgres on Neon (Render free DB already used by pushkaralu-db-ujmq).
+# After create: set DATABASE_URL on hims-demo to the Neon connection string.
 
 services:
   - type: web
@@ -15,7 +15,7 @@ services:
       - key: PYTHON_VERSION
         value: "3.12.8"
       - key: NODE_VERSION
-        value: "20.18.0"
+        value: "20.18.1"
       - key: DEBUG
         value: "false"
       - key: DEMO_MODE
@@ -32,8 +32,6 @@ services:
         generateValue: true
       - key: DEMO_SEED_PASSWORD
         value: ChangeMeDemo!2026
-      # Paste Neon connection string in Render dashboard after first sync
-      # (Environment → DATABASE_URL). Keep SSL on.
       - key: DATABASE_URL
         sync: false
       - key: DATABASE_SSL_REQUIRE
