@@ -1,25 +1,18 @@
 # Deploy HIMS demo on Render (no local Docker)
 
-Your PC does **not** need Docker Desktop. Render builds with the native Python runtime and compiles the React SPA during `buildCommand`.
+Your PC does **not** need Docker Desktop. Render runs the free web service; Postgres is on **Neon** because this Render workspace already uses its one free DB (`pushkaralu-db-ujmq`).
 
 ## One-time setup
 
 1. Push this repo to GitHub (`main`).
-2. Open [https://dashboard.render.com](https://dashboard.render.com) → **New** → **Blueprint**.
-3. Connect `Karuturinoushikajay/hims-software` (or your fork).
-4. Click **Deploy Blueprint** / approve the plan (creates free Postgres `hims-demo-db` + web `hims-demo`).
+2. Open [https://dashboard.render.com](https://dashboard.render.com) → **Blueprints** → **hims**.
+3. Click **Manual sync** → approve the plan (creates web service `hims-demo` only).
+4. When prompted for `DATABASE_URL`, paste the Neon connection string (Neon console → project **hims-demo** → Connection details). Use `sslmode=require`.
 5. Wait for the first deploy (5–15 minutes). Free tier spins down after idle; first load can be slow.
 
-### If Blueprint shows a red X / empty Resources
+### If sync failed with “cannot have more than one active free tier database”
 
-The first sync failed before creating services. Fix:
-
-1. Open **Blueprints** → **hims** → **Syncs**.
-2. Click **Manual sync** (top right) and **approve** the plan if asked.
-3. Open **Resources** — you should see `hims-demo` and `hims-demo-db`.
-4. Open `hims-demo` → wait until status is **Live**, then use the `.onrender.com` URL.
-
-Each workspace can only have **one free Postgres**. If sync fails for that reason, delete the old free DB (or rename/use a paid plan) and Manual sync again.
+That is expected if `pushkaralu-db-ujmq` still exists. Current `render.yaml` no longer creates a Render Postgres — Manual sync again after pulling latest `main`.
 
 ## After deploy
 
