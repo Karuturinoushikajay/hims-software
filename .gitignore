@@ -29,3 +29,8 @@ Thumbs.db
 
 # TypeScript incremental build cache
 *.tsbuildinfo
+
+# Third-party / proprietary reference manuals (do not publish)
+hms_indus_*.docx
+*.docx
+

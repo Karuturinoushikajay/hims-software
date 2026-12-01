@@ -3,7 +3,7 @@
 Hospital Information Management System for small and mid-size hospitals (20–200 beds). India-first (GST, TDS, DPDP-oriented consent hooks), multi-facility ready.
 
 **Phase:** 3 (Billing engine)  
-**Reference:** Indus HMS (Health4U) field catalogs in the workspace root (`hms_indus_*.docx`).
+**Reference:** Indus HMS (Health4U) field catalogs were used during design; the proprietary `hms_indus_*.docx` manuals are kept out of the public repo.
 
 ## Locked decisions
 
