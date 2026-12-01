@@ -1,17 +1,11 @@
 #!/usr/bin/env bash
-# Native Python Render build: install Node, build SPA, collectstatic.
+# Native Python Render build. Node/npm are already on Render's native runtime.
 set -euo pipefail
 
-cd "$(dirname "$0")/../.."
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$ROOT"
 
-export NVM_DIR="${HOME}/.nvm"
-if [ ! -s "${NVM_DIR}/nvm.sh" ]; then
-  curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
-fi
-# shellcheck disable=SC1091
-. "${NVM_DIR}/nvm.sh"
-nvm install 20
-nvm use 20
+echo "node=$(node -v) npm=$(npm -v) root=$ROOT"
 
 cd frontend
 if [ -f package-lock.json ]; then
@@ -26,4 +20,6 @@ rm -rf ../backend/frontend_dist/*
 cp -R dist/. ../backend/frontend_dist/
 
 cd ../backend
+export FRONTEND_DIST="$(pwd)/frontend_dist"
+# collectstatic needs Django; SECRET_KEY is present from env or settings default.
 python manage.py collectstatic --noinput
