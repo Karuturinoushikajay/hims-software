@@ -43,6 +43,13 @@ INSTALLED_APPS = [
     "apps.laboratory",
     "apps.radiology",
     "apps.ipd",
+    "apps.accounting",
+    "apps.reports",
+    "apps.insurance",
+    "apps.ot",
+    "apps.portal",
+    "apps.abdm",
+    "apps.ai_assist",
 ]
 
 MIDDLEWARE = [
@@ -189,6 +196,11 @@ SPECTACULAR_SETTINGS = {
 }
 
 DEMO_SEED_PASSWORD = os.environ.get("DEMO_SEED_PASSWORD", "")
+PORTAL_JWT_SECRET = os.environ.get("PORTAL_JWT_SECRET", SECRET_KEY)
+SPECTACULAR_SETTINGS["DESCRIPTION"] = (
+    "Hospital Information Management System — through Phase 10"
+)
+SPECTACULAR_SETTINGS["VERSION"] = "1.0.0"
 
 LOGGING = {
     "version": 1,

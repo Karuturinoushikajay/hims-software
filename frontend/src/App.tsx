@@ -13,13 +13,20 @@ import { ConsultPage } from "@/pages/ConsultPage";
 import { BillingPage } from "@/pages/BillingPage";
 import { EmrPage } from "@/pages/EmrPage";
 import { MastersPage } from "@/pages/MastersPage";
+import { AccountingPage } from "@/pages/AccountingPage";
+import { AbdmPage } from "@/pages/AbdmPage";
+import { AiAssistPage } from "@/pages/AiAssistPage";
+import { DashboardPage } from "@/pages/DashboardPage";
+import { InsurancePage } from "@/pages/InsurancePage";
 import { IpdPage } from "@/pages/IpdPage";
 import { LaboratoryPage } from "@/pages/LaboratoryPage";
+import { OtPage } from "@/pages/OtPage";
 import { PharmacyPage } from "@/pages/PharmacyPage";
 import { ProceduresPage } from "@/pages/ProceduresPage";
 import { QueuePage } from "@/pages/QueuePage";
 import { RadiologyPage } from "@/pages/RadiologyPage";
 import { RegisterPage } from "@/pages/RegisterPage";
+import { ReportsPage } from "@/pages/ReportsPage";
 import { UsersPage } from "@/pages/UsersPage";
 
 function useMe() {
@@ -66,6 +73,7 @@ export default function App() {
         }
       >
         <Route path="/" element={<HomePage me={me} />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/settings" element={<SettingsPage me={me} />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/roles" element={<RolesPage />} />
@@ -81,6 +89,12 @@ export default function App() {
         <Route path="/laboratory" element={<LaboratoryPage />} />
         <Route path="/radiology" element={<RadiologyPage />} />
         <Route path="/ipd" element={<IpdPage />} />
+        <Route path="/reports" element={<ReportsPage />} />
+        <Route path="/accounting" element={<AccountingPage />} />
+        <Route path="/insurance" element={<InsurancePage />} />
+        <Route path="/ot" element={<OtPage />} />
+        <Route path="/abdm" element={<AbdmPage />} />
+        <Route path="/ai" element={<AiAssistPage />} />
         <Route path="/procedures" element={<ProceduresPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

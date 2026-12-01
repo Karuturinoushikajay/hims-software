@@ -17,3 +17,4 @@ factory-boy>=3.3,<4
 ruff>=0.8,<1
 requests>=2.32,<3
 reportlab>=4.2,<5
+PyJWT>=2.9,<3

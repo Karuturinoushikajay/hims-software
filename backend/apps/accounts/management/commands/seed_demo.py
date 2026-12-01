@@ -76,6 +76,23 @@ PERMISSIONS = [
     ("ipd.discharge", "ipd", "discharge", "Discharge summary and cancel discharge"),
     ("ipd.settle", "ipd", "settle", "Post daily charges and settle IP bills"),
     ("ipd.certificate", "ipd", "certificate", "Issue medical certificates"),
+    ("accounting.read", "accounting", "read", "View chart of accounts, vouchers, and ledgers"),
+    ("accounting.write", "accounting", "write", "Post and cancel accounting vouchers"),
+    ("reports.read", "reports", "read", "Run operational and financial reports"),
+    ("reports.export", "reports", "export", "Export reports to PDF or Excel/CSV"),
+    ("dashboard.view", "dashboard", "view", "View role operational dashboard"),
+    ("insurance.read", "insurance", "read", "View pre-auths and claims"),
+    ("insurance.write", "insurance", "write", "Create and submit pre-auths and claims"),
+    ("insurance.decide", "insurance", "decide", "Approve or reject pre-auths and claims"),
+    ("insurance.settle", "insurance", "settle", "Settle approved insurance claims"),
+    ("ot.read", "ot", "read", "View OT schedule and ICU charts"),
+    ("ot.write", "ot", "write", "Maintain OT theatres"),
+    ("ot.schedule", "ot", "schedule", "Schedule and update OT cases"),
+    ("ot.icu", "ot", "icu", "Record ICU chart entries"),
+    ("abdm.read", "abdm", "read", "View ABHA links and consents"),
+    ("abdm.write", "abdm", "write", "Link ABHA and manage consents"),
+    ("ai.request", "ai", "request", "Request AI clinical suggestions"),
+    ("ai.review", "ai", "review", "Accept or reject AI suggestions"),
 ]
 
 SCREENS = [
@@ -96,6 +113,13 @@ SCREENS = [
     ("laboratory", "laboratory", "Laboratory", "/laboratory", 96),
     ("radiology", "radiology", "Radiology", "/radiology", 97),
     ("ipd", "ipd", "In-patient", "/ipd", 98),
+    ("dashboard", "reports", "Dashboard", "/dashboard", 5),
+    ("reports", "reports", "Reports", "/reports", 99),
+    ("accounting", "accounting", "Accounts", "/accounting", 100),
+    ("insurance", "insurance", "Insurance", "/insurance", 101),
+    ("ot", "ot", "OT / ICU", "/ot", 102),
+    ("abdm", "abdm", "ABDM", "/abdm", 103),
+    ("ai_assist", "ai", "AI assist", "/ai", 104),
 ]
 
 ROLE_DEFS = [
@@ -174,6 +198,23 @@ ROLE_PERMS = {
         "ipd.discharge",
         "ipd.settle",
         "ipd.certificate",
+        "accounting.read",
+        "accounting.write",
+        "reports.read",
+        "reports.export",
+        "dashboard.view",
+        "insurance.read",
+        "insurance.write",
+        "insurance.decide",
+        "insurance.settle",
+        "ot.read",
+        "ot.write",
+        "ot.schedule",
+        "ot.icu",
+        "abdm.read",
+        "abdm.write",
+        "ai.request",
+        "ai.review",
     ],
     "RECEPTIONIST": [
         "home.view",
@@ -196,6 +237,10 @@ ROLE_PERMS = {
         "ipd.discharge",
         "ipd.settle",
         "ipd.certificate",
+        "insurance.read",
+        "insurance.write",
+        "abdm.read",
+        "abdm.write",
     ],
     "CASHIER": [
         "home.view",
@@ -213,6 +258,8 @@ ROLE_PERMS = {
         "radiology.register",
         "ipd.read",
         "ipd.settle",
+        "reports.read",
+        "dashboard.view",
     ],
     "DOCTOR": [
         "home.view",
@@ -228,6 +275,12 @@ ROLE_PERMS = {
         "ipd.order",
         "ipd.discharge",
         "ipd.certificate",
+        "ot.read",
+        "ot.schedule",
+        "ot.icu",
+        "ai.request",
+        "ai.review",
+        "abdm.read",
     ],
     "NURSE": [
         "home.view",
@@ -238,6 +291,8 @@ ROLE_PERMS = {
         "ipd.admit",
         "billing.collect",
         "billing.read",
+        "ot.read",
+        "ot.icu",
     ],
     "LAB_TECH": [
         "home.view",
@@ -307,7 +362,15 @@ ROLE_PERMS = {
         "billing.authorize_refund",
         "billing.day_close",
         "billing.discount_authorize",
-        "opd.consult.create",
+        "accounting.read",
+        "accounting.write",
+        "reports.read",
+        "reports.export",
+        "dashboard.view",
+        "insurance.read",
+        "insurance.write",
+        "insurance.decide",
+        "insurance.settle",
     ],
     "MANAGER": [
         "home.view",
@@ -315,6 +378,15 @@ ROLE_PERMS = {
         "numbering.read",
         "organizations.settings.read",
         "masters.read",
+        "billing.read",
+        "reports.read",
+        "reports.export",
+        "dashboard.view",
+        "accounting.read",
+        "insurance.read",
+        "insurance.decide",
+        "ot.read",
+        "abdm.read",
     ],
 }
 
@@ -332,17 +404,20 @@ ROLE_SCREENS = {
         "laboratory",
         "radiology",
         "ipd",
+        "insurance",
+        "abdm",
     ],
-    "CASHIER": ["home", "queue", "consult", "procedures", "billing", "laboratory", "radiology", "ipd"],
-    "DOCTOR": ["home", "queue", "consult", "emr", "laboratory", "radiology", "ipd"],
-    "NURSE": ["home", "ipd", "emr"],
+    "CASHIER": ["home", "dashboard", "queue", "consult", "procedures", "billing", "laboratory", "radiology", "ipd", "reports"],
+    "DOCTOR": ["home", "queue", "consult", "emr", "laboratory", "radiology", "ipd", "ot", "ai_assist"],
+    "NURSE": ["home", "ipd", "emr", "ot"],
     "LAB_TECH": ["home", "laboratory", "billing"],
     "LAB_AUTHORIZER": ["home", "laboratory", "emr"],
     "RAD_TECH": ["home", "radiology", "billing"],
     "RADIOLOGIST": ["home", "radiology", "emr"],
     "PHARMACIST": ["home", "pharmacy", "billing"],
     "STORE_KEEPER": ["home", "pharmacy"],
-    "ACCOUNTANT": ["home", "billing"],
+    "ACCOUNTANT": ["home", "dashboard", "billing", "accounting", "reports", "insurance"],
+    "MANAGER": ["home", "dashboard", "reports", "accounting", "billing", "audit_logs", "insurance", "ot", "abdm"],
 }
 
 DEMO_USERS = [
@@ -357,6 +432,7 @@ DEMO_USERS = [
     ("pathologist", "LAB_AUTHORIZER", "Dr. Path", "Authorizer", False),
     ("radtech", "RAD_TECH", "Ravi", "RadTech", False),
     ("radiologist", "RADIOLOGIST", "Dr. Radha", "Radiologist", False),
+    ("accountant", "ACCOUNTANT", "Anil", "Accountant", False),
 ]
 
 
@@ -503,6 +579,14 @@ class Command(BaseCommand):
         ensure_uhid_sequence(org)
         ensure_facility_sequences(facility)
         _seed_opd_masters(facility)
+        from apps.accounting.services import seed_chart_of_accounts
+        from apps.reports.services import sync_report_catalog
+
+        seed_chart_of_accounts(facility)
+        sync_report_catalog()
+        from apps.ot.services import seed_theatres
+
+        seed_theatres(facility)
 
         self.stdout.write(self.style.SUCCESS(
             f"Seeded org={org.code} facility={facility.code} users={len(DEMO_USERS)}"

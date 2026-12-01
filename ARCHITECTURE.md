@@ -38,7 +38,7 @@ Django apps under `backend/apps/`. Views validate and call services. Services ow
 | `numbering` | NumberSequence and `allocate()` |
 | `billing` | Empty package in Phase 0; owns future billing engine contracts |
 
-Later phases add: `masters`, `patients`, `opd`, `clinical`, `pharmacy`, `laboratory`, `radiology`, `ipd`, `accounting`, `reports`, `integration` (FHIR).
+Apps through Phase 10: `masters`, `patients`, `opd`, `clinical`, `pharmacy`, `laboratory`, `radiology`, `ipd`, `accounting`, `reports`, `insurance`, `ot`, `portal`, `abdm`, `ai_assist`. FHIR/integration and live NHA ABDM remain future work.
 
 ## Billing engine (Phase 3)
 
@@ -179,8 +179,8 @@ Patients, tariffs, bills, GST math, clinical data, lab, pharmacy, IPD, report ex
 | 6 | Laboratory / LIS (tests, packages, sample lifecycle, results, reagents, PDF at `/laboratory`) |
 | 7 | Radiology (tests, schedule, report templates, consumables, PDF at `/radiology`) |
 | 8 | In-patient / IPD (admission, bed board, transfers, daily charges, discharge at `/ipd`) |
-| 9 | Accounting, reports, dashboards |
-| 10 | Insurance, OT, portal, ABDM, AI-assist |
+| 9 | Accounting, reports, dashboards (vouchers/ledger/trial balance/Tally; report engine + exports; `/dashboard`) |
+| 10 | Insurance/TPA, OT/ICU, JWT portal, ABDM stubs, AI-assist with human review |
 
 ## Risks
 

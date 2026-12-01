@@ -4,7 +4,7 @@ Production-oriented HIMS for small and mid-size hospitals. India-first (GST, TDS
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for stack, module boundaries, billing design, and numbering rules.
 
-**Current phase:** Through Phase 8. Masters, OPD, billing, clinical EMR, pharmacy, laboratory, radiology, and in-patient at `/ipd` (admission, bed board, transfers, daily charges, nursing/MAR, discharge settlement, medical certificates).
+**Current phase:** Through Phase 10. Full clinical/money stack plus insurance/TPA (`/insurance`), OT/ICU (`/ot`), JWT patient portal (`/api/v1/portal/*`), ABDM stubs (`/abdm`), and AI assists with human review (`/ai`).
 
 Development runs natively on Windows (no Docker required). Docker files are optional and kept for later hosting work.
 

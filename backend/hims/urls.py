@@ -22,6 +22,13 @@ urlpatterns = [
     path("api/v1/", include("apps.laboratory.urls")),
     path("api/v1/", include("apps.radiology.urls")),
     path("api/v1/", include("apps.ipd.urls")),
+    path("api/v1/", include("apps.accounting.urls")),
+    path("api/v1/", include("apps.reports.urls")),
+    path("api/v1/", include("apps.insurance.urls")),
+    path("api/v1/", include("apps.ot.urls")),
+    path("api/v1/", include("apps.portal.urls")),
+    path("api/v1/", include("apps.abdm.urls")),
+    path("api/v1/", include("apps.ai_assist.urls")),
 ]
 
 if settings.DEBUG:

@@ -20,6 +20,10 @@ class DocumentType(models.TextChoices):
     PO = "PO", "Purchase Order"
     GRN = "GRN", "Goods Receipt"
     PHARM = "PHARM", "Pharmacy sale"
+    VCH = "VCH", "Accounting voucher"
+    PREAUTH = "PREAUTH", "Insurance pre-authorization"
+    CLAIM = "CLAIM", "Insurance claim"
+    OT = "OT", "OT case"
 
 
 class NumberSequence(UUIDModel, TimeStampedModel):

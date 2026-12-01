@@ -128,6 +128,10 @@ def ensure_facility_sequences(facility: Facility, on_date: date | None = None) -
         DocumentType.PO,
         DocumentType.GRN,
         DocumentType.PHARM,
+        DocumentType.VCH,
+        DocumentType.PREAUTH,
+        DocumentType.CLAIM,
+        DocumentType.OT,
     ):
         seq, _ = NumberSequence.objects.get_or_create(
             facility=facility,

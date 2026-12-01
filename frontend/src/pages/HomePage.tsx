@@ -29,9 +29,9 @@ export function HomePage({ me }: { me: Me }) {
             </p>
           )}
           <p className="text-slate-500">
-            Through Phase 8: masters, OPD, billing, clinical EMR, pharmacy, laboratory, radiology, and
-            in-patient at /ipd (admission, bed board, transfers, daily charges, nursing/MAR, discharge
-            settlement, certificates). GST is calculated only after the facility GSTIN is confirmed.
+            Through Phase 10: clinical and money modules plus insurance/TPA, OT/ICU, JWT patient portal,
+            ABDM/ABHA stubs, and AI assists with mandatory human review. GST still requires a confirmed
+            facility GSTIN.
           </p>
         </CardContent>
       </Card>
